@@ -1,0 +1,4 @@
+# Keep generated reports byte-for-byte intact on platforms with CRLF conversion.
+*.pdf binary
+*.xlsx binary
+*.png binary
