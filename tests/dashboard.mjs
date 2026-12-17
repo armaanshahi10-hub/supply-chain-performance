@@ -10,7 +10,7 @@ try {
   const p=await browser.newPage({viewport:{width:1400,height:970},deviceScaleFactor:1.5,offline:true});
   const errors=[];
   p.on('pageerror',e=>errors.push(e.message));
-  await p.goto(pathToFileURL(resolve('dashboard/index.html')).href);
+  await p.goto(pathToFileURL(resolve(process.argv[2] || 'dashboard/index.html')).href);
   const csv=readFileSync('data/exports/15_cube.csv','utf8').trim().split(/\r?\n/);
   const headers=csv.shift().split(',');
   const rows=csv.map(line=>Object.fromEntries(line.split(',').map((v,i)=>[headers[i],i<4?v:+v])));

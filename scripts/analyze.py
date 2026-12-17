@@ -2,6 +2,7 @@
 import csv
 import json
 import os
+from decimal import Decimal
 from pathlib import Path
 
 import psycopg
@@ -30,10 +31,14 @@ def analyze(db, output=EXPORTS):
             writer.writerow(fields)
             writer.writerows(rows)
         if path.stem == '15_cube':
-            data = [dict(zip(fields, [str(row[0]), *row[1:7], float(row[7]), float(row[8]), *row[9:]]))
-                    for row in rows]
-            (output / 'data.js').write_text('const observations = ' + json.dumps(
-                data, separators=(',', ':')) + ';\n')
+            data = [dict(zip(fields, row)) for row in rows]
+            for record in data:
+                record['month'] = record['month'].isoformat()
+                for key, value in record.items():
+                    if isinstance(value, Decimal):
+                        record[key] = float(value)
+            payload = json.dumps(data, separators=(',', ':')).replace('<', r'\u003c')
+            (output / 'data.js').write_text('const observations = ' + payload + ';\n')
         print(path.stem, len(rows))
 
 
