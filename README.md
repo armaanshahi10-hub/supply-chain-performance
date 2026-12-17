@@ -1,154 +1,54 @@
-# Manufacturing Supply Chain Analytics
+# Supply Chain Performance & Financial Impact Analysis
 
-PostgreSQL is loaded and ready for your own queries. Setup stops at a validated
-order-item table; analytical SQL, KPI definitions, findings, and dashboards are left to you.
+**Where should an operations director investigate shipment delays first?** Standard Class accounts for the most late orders. Second Class accounts for the most days late. A uniform First Class timing pattern makes the highest reported rate a data question first.
 
-## Connect
+[One-page brief](reports/executive-summary.pdf) · [Excel model](excel/shipment-impact.xlsx) · [Investigation preview](images/investigation.png) · [SQL](sql/) · [Reproduce](docs/setup.md)
 
-Next time in VS Code:
+![Executive overview of order counts, monthly rates, service performance and sales exposure](images/overview.png)
 
-1. Open the project folder with **File → Open Folder**.
-2. Choose **Terminal → New Terminal**. Run the two commands below from the project root.
-3. At the PostgreSQL prompt, run the connection test below, then write your own queries.
+**Try the dashboard.** Download the repository and open [dashboard/index.html](dashboard/index.html) in a browser. No server or login is required. Switch **Rate** to **Count**, then open **Investigation** and filter to Standard Class. Select a market to narrow the region choices.
 
-No extension, virtual-environment activation, package installation, or notebook rerun
-is needed to reconnect. The first command starts the existing server if necessary;
-the second opens its SQL prompt.
+## Executive summary
 
-```sh
-.venv/bin/python scripts/postgres.py start
-.venv/bin/python scripts/postgres.py psql
-```
+Across January 2015 through January 2018, **36,048 of 62,897 eligible orders** exceeded their scheduled shipping days (**57.31%**). Late orders averaged **1.62 days** over schedule, with a one-day median. They represented **20.13 million** in gross sales, or **57.15%** of eligible gross sales. The data identify shipment timing. Customer receipt, currency and financial losses remain unknown.
 
-Simple connection test at that SQL prompt:
+| Shipping mode | Eligible | Late | Late rate | Delay days | Gross sales on late orders |
+|---|---:|---:|---:|---:|---:|
+| Standard Class | 37,632 | 14,995 | 39.85% | 22,532 | 8.36M |
+| Second Class | 12,256 | 9,803 | 79.99% | 24,548 | 5.48M |
+| First Class | 9,602 | 9,602 | 100.00% | 9,602 | 5.41M |
+| Same Day | 3,407 | 1,648 | 48.37% | 1,648 | 0.88M |
 
-```sql
-SELECT current_database(), 1 AS connection_ok;
-```
+## Management recommendations
 
-Expected: `manufacturing_supply_chain` and `1`. Use `\q` to leave the SQL prompt.
+1. **Verify the First Class schedule.** Every eligible order shows two actual days against one scheduled. Check the service mapping, cutoff rules and dispatch scans before assessing carrier performance. Excluding this service would lower the overall rate to 49.62%.
+2. **Sample Standard Class in Western Europe and Central America.** These two groups contribute 4,470 late orders and 2.68M in gross exposure. Their rates of 40.66% and 40.05% sit close to the service average. The workload makes them useful starting points. Compare on-time and late orders using warehouse release and pickup scans.
+3. **Review Second Class commitments if delay duration matters most.** A late Second Class order averaged 2.50 days over schedule. Compare the two-day target with order cutoffs and dispatch history. Collect rework and service-credit costs before evaluating a pilot.
+4. **Plan review capacity by market, cautiously.** Europe leads exposure at 5.98M. Pacific Asia has the highest raw rate at 57.68%. Rates span only 57.03% to 57.65% after applying common service weights. Request comparable months and route-level records before making regional performance decisions.
 
-`start` is safe when the server is already running. After a restart of your Mac,
-run it again. Data persists in `.local/pgdata`. To stop the server:
+## Data and method
 
-```sh
-.venv/bin/python scripts/postgres.py stop
-```
+This independent portfolio case uses Fabian Constante, Fernando Silva and António Pereira (2019), [DataCo SMART Supply Chain for Big Data Analysis, Mendeley Data V5](https://doi.org/10.17632/8gx2fvg2k6.5), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The analysis selects fields, normalizes whitespace, filters shipment outcomes and aggregates records. The repository contains report aggregates and excludes source files and customer identities.
 
-| Connection setting | Value |
-| --- | --- |
-| Host | `127.0.0.1` (local machine only) |
-| Port | `5432` |
-| Database | `manufacturing_supply_chain` |
-| User | `supply_chain` |
-| Password | Generated locally; stored in `.local/pgpass` (private file) |
-| Table | `public.dataco_order_items` |
+- **Python and pandas** audit 180,519 lines and 53 columns. The [notebook](notebooks/01_initial_data_audit.ipynb) keeps 15 fields, verifies item keys and checks order consistency. PostgreSQL stores source amounts as exact numeric values.
+- **PostgreSQL** rolls up 65,752 distinct orders and excludes 2,855 canceled shipments, including suspected fraud. Fifteen queries use conditional aggregation, common table expressions, window functions and service-mix comparisons. Priority ranks gross exposure among region and service pairs with at least 200 eligible orders.
+- **KPIs** divide late orders by eligible orders in the same selection. Actual shipping days above scheduled days define late. Only positive overruns enter mean delay. Gross exposure sums Sales on late lines. Summing Order Item Total gives an after-discount proxy of 18.08M.
+- **HTML, CSS and JavaScript** recompute ratios from filtered totals. **Excel** reconciles historical measures and models an improvement budget. The default illustration assumes a 10% relative reduction, 12 cost units per avoided exception and 30,000 in total spend over equivalent volume. Break-even spend is 43,260 units. These assumptions and savings are hypothetical.
 
-The helper supplies the password file automatically. For another PostgreSQL client,
-use the settings above and the password in that file. For a direct `psql` connection:
+## Interpretation limits
+
+All 9,737 timestamp discrepancies involve 12-hour Same Day intervals. Calendar-day changes match the source. An elapsed-time comparison with a zero-day allowance would raise the overall rate to 60.11%. Only one market appears in 26 of 37 order months. Service timing and order spacing are unusually regular, and basket size changes sharply in late 2017. These patterns limit seasonal, causal and real-world performance claims.
+
+See [KPI rules](docs/metrics.md) and [audit evidence](docs/validation.md) for sensitivity tests, financial definitions and limitations.
+
+## Reproduce
+
+Follow the [setup guide](docs/setup.md) for the original CSV, Python 3.13 and PostgreSQL 16. Once the source table exists, run from the repository root.
 
 ```sh
-export PGPASSFILE="$PWD/.local/pgpass"
-.local/postgres-bundle/pgserver/pginstall/bin/psql \
-  'postgresql://supply_chain@127.0.0.1:5432/manufacturing_supply_chain'
+.venv/bin/python scripts/analyze.py
+.venv/bin/python tests/validate.py
+.venv/bin/python scripts/standalone.py
 ```
 
-## What is in the table
-
-**One row is one order item (a line within an order), which can contain multiple units.**
-`order_item_id` is unique and is the primary key. `order_id` repeats across items;
-the table has an index on it. The order-level fields checked by the notebook are
-consistent within each order.
-
-| Columns | Meaning |
-| --- | --- |
-| `order_item_id`, `order_id` | Unique line identifier and its parent order identifier |
-| `order_date`, `shipping_date` | Source order and shipment timestamps, without timezone information |
-| `shipping_days_actual` | Source “Days for shipping (real)” |
-| `shipping_days_scheduled` | Source “Days for shipment (scheduled)” |
-| `delivery_status` | Source delivery label, including canceled shipments |
-| `late_delivery_risk` | Source binary late-delivery indicator; retained as supplied |
-| `shipping_mode` | Source shipping service class |
-| `order_region`, `market` | Destination region and broader market; surrounding whitespace removed |
-| `order_status` | Source order processing/status label |
-| `quantity` | Number of units on the item row |
-| `sales` | Source `Sales` value for the line, preserved as exact PostgreSQL `numeric` |
-| `order_item_total` | Separate source `Order Item Total` amount on the item row; also exact `numeric` |
-
-The original data dictionary is
-`data/raw/DataCo SMART Supply Chain/DescriptionDataCoSupplyChain.csv`.
-No currency or business revenue definition is imposed here. Both sales amount fields,
-all order statuses, and all delivery labels are retained so you can decide their use.
-
-**Data-quality note:** 9,737 item rows have a 12-hour difference between elapsed
-order/shipping timestamps and the source actual-shipping-days field. Both source
-fields remain intact; no dates or shipping-day values were corrected. All 15 prepared
-fields are nonmissing and parse successfully. Region whitespace was trimmed on 17,925 rows.
-
-## Verified setup
-
-The full raw file parsed with `latin-1`: **180,519 data rows, 53 unique columns**,
-with no malformed row widths. It was never written to. Its SHA-256 before and after setup:
-
-```text
-fa6d022ed437155e1a2f0378710602848703c8a7f203f7ff5d77805bf8480aa6
-```
-
-The prepared file is `data/prepared/dataco_order_items.csv`: all source rows with
-only the 15 columns above (about 25 MB). Customer identities, customer IDs, contact
-details, credentials, addresses, and coordinates are excluded by an explicit allowlist.
-No rows were sampled, dropped, deduplicated, or filtered by status.
-
-| Control | Prepared CSV | Committed PostgreSQL table |
-| --- | ---: | ---: |
-| Rows | 180,519 | 180,519 |
-| Distinct orders | 65,752 | 65,752 |
-| Exact sum of source `Sales` | 36784735.013379846 | 36784735.013379846 |
-
-These are setup reconciliation controls, not business KPIs. Decimal source values
-were preserved without rounding to cents or converting to binary floating point.
-The notebook also rereads the prepared CSV and checks its totals, and verifies the
-committed table through a separate connection. Machine-readable evidence is in
-`data/prepared/setup_verification.json`.
-
-## Reuse the notebook
-
-Open `notebooks/01_initial_data_audit.ipynb` in VS Code and choose the project's
-`.venv/bin/python` kernel. Run top to bottom, or execute the same notebook from Terminal:
-
-```sh
-.venv/bin/python scripts/postgres.py start
-.venv/bin/python scripts/run_setup.py
-```
-
-The existing starter notebook was updated in place. It checks the entire CSV before
-Pandas loads the allowlisted columns. If the shape differs, it stops and identifies
-`data/raw/DataCo SMART Supply Chain/DataCoSupplyChainDataset.csv` as the file to replace.
-It then checks IDs, field types, missingness, dates, ranges, and consistency within orders,
-prepares the CSV, and loads the table in a transaction. A reconciliation failure rolls
-back the load. Rerunning refreshes only the setup-owned table; a same-named table
-without the setup ownership marker is not overwritten.
-
-The project's existing virtual environment was reused. Dependencies are recorded in
-`requirements.txt`. If they need reinstalling:
-
-```sh
-.venv/bin/python -m pip install -r requirements.txt
-```
-
-PostgreSQL 16.2 binaries are isolated under `.local/postgres-bundle`; no system-wide
-PostgreSQL or Docker installation was required. The native macOS ARM64 binaries came
-from the [pgserver 0.1.4 binary wheel](https://pypi.org/project/pgserver/0.1.4/).
-Only its native binary/library bundle is used; the Python 3.12 extension is not loaded
-into this project's Python 3.13 environment. The downloaded wheel is retained under
-`.local/downloads`, SHA-256:
-
-```text
-780fa89f26a960cca0215caf471e70848dd8597bd8ceaeba7faf42170278980c
-```
-
-Keep `.local` to retain the server, database, and connection credentials. `.gitignore`
-excludes `.local/` (all PostgreSQL binaries, database files, and credentials), `.venv/`,
-`data/raw/` (including the raw CSV), and generated CSVs under `data/prepared/`.
-This folder currently has no `.git` repository; these exclusions apply when you
-initialize one. The server listens only on loopback and uses password authentication.
+The workflow generates local CSVs including a Tableau-ready extract and a portable HTML dashboard. The [clean-build test](tests/reproduce.py) uses a disposable cluster. The [browser tests](tests/dashboard.mjs) cover both report pages. The included Excel and PDF files can be reviewed independently.
