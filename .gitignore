@@ -20,9 +20,10 @@ __pycache__/
 private/
 notes/
 tmp/
-node_modules/
 data/exports/
 data/prepared/setup_verification.json
 ~$*
 *.pyc
 .pytest_cache/
+node_modules
+outputs/
