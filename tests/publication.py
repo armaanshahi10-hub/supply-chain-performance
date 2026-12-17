@@ -14,6 +14,7 @@ def git(*args):
 
 def check():
     protected = ['private/learning.md', 'private/career.md', '.local/pgpass',
+                 'private/tableau.md', 'private/alfred-handoff.md', 'private/license-options.md',
                  '.venv/bin/python', '.env', 'data/raw/orders.csv',
                  'data/prepared/dataco_order_items.csv', 'data/exports/15_cube.csv']
     for name in protected:
@@ -46,6 +47,10 @@ def check():
             if any(re.search(pattern, blob) for pattern in patterns):
                 raise ValueError(f'Review potentially sensitive content in {name}')
     files = set(git('ls-files').decode().splitlines())
+    site = {p for p in files if p.startswith('dashboard/')}
+    expected = {'dashboard/'+name for name in ['.nojekyll','index.html','style.css','app.js','data.js']}
+    if site != expected:
+        raise ValueError(f'Unexpected change to Pages contents: {site ^ expected}')
     for name in files:
         if name.endswith('.md'):
             for link in re.findall(r'\]\(([^)]+)\)', (ROOT/name).read_text()):
