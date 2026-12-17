@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shipment performance | DataCo analysis</title>
+<link rel="stylesheet" href="style.css">
+<header><div class="frame">
+  <strong><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path stroke="#55d6c0" stroke-width="5" d="M4 24V14M13 24V4M22 24V9"/></svg>Distribution analytics</strong>
+  <nav aria-label="Report page"><button id="overview" aria-pressed="true">Overview</button><button id="investigate" aria-pressed="false">Investigation</button></nav>
+  <span>DataCo &nbsp; / &nbsp; 2015–18</span>
+</div></header>
+<main class="frame">
+  <div class="heading"><h1>Shipment performance</h1><button id="help">ⓘ &nbsp; KPI definitions</button></div>
+  <form>
+    <label>From<select id="from"></select></label><label>Through<select id="to"></select></label>
+    <label>Market<select id="market"></select></label><label>Region<select id="region"></select></label>
+    <label>Shipping mode<select id="mode"></select></label><button type="reset">↺ &nbsp;Reset filters</button>
+  </form>
+  <div id="summary" aria-live="polite"></div>
+  <div id="page"></div>
+  <footer>Order cohorts &nbsp;·&nbsp; Canceled shipments excluded &nbsp;·&nbsp; Sales in source units, currency unspecified &nbsp;·&nbsp; Shipment timing only<br>
+  Adapted from Constante, Silva &amp; Pereira (2019), <a href="https://doi.org/10.17632/8gx2fvg2k6.5">DataCo SMART Supply Chain, V5</a>. Filtered and aggregated under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</footer>
+</main>
+<dialog><button id="close">Close</button><h2>Reading the report</h2>
+<p><b>Eligible orders</b> count distinct orders after excluding canceled shipments, canceled orders and suspected fraud. Payment may still be pending.</p>
+<p><b>Late</b> means actual shipping days exceed scheduled days. The rate divides late orders by eligible orders. Mean delay uses late orders only. Same Day counts calendar changes even though all such intervals are 12 hours.</p>
+<p><b>Gross sales on late orders</b> sum line sales before discounts. This measures exposure. Losses and recognized revenue are unknown.</p>
+<p><b>Coverage</b> varies by market. Blank periods have no observations. Comparisons across services reflect different schedules. First Class always records two days against one scheduled day. Validate that rule before judging performance.</p>
+<p><b>Priority</b> ranks region and mode pairs with at least 200 selected orders by gross exposure. Gaps compare with the same mode within filters in percentage points. Small samples are marked with an asterisk.</p>
+</dialog>
+<div role="tooltip" hidden></div>
+<script src="data.js"></script><script src="app.js"></script>
+</html>
