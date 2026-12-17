@@ -2,8 +2,11 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Shipment performance | DataCo analysis</title>
+<title>Shipment performance &amp; sales exposure | Armaan Shahi</title>
+<meta name="description" content="Explore shipment delays by service, market and region across 62,897 eligible DataCo orders. Compare late counts, delay days and gross sales exposure.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect fill='%23112c43' width='32' height='32' rx='6'/%3E%3Cpath stroke='%2355d6c0' stroke-width='5' d='M7 26V16M16 26V6M25 26V11'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
+<body>
 <header><div class="frame">
   <strong><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path stroke="#55d6c0" stroke-width="5" d="M4 24V14M13 24V4M22 24V9"/></svg>Distribution analytics</strong>
   <nav aria-label="Report page"><button id="overview" aria-pressed="true">Overview</button><button id="investigate" aria-pressed="false">Investigation</button></nav>
@@ -11,23 +14,28 @@
 </div></header>
 <main class="frame">
   <div class="heading"><h1>Shipment performance</h1><button id="help">ⓘ &nbsp; KPI definitions</button></div>
-  <form>
+  <form aria-label="Filter orders">
     <label>From<select id="from"></select></label><label>Through<select id="to"></select></label>
     <label>Market<select id="market"></select></label><label>Region<select id="region"></select></label>
     <label>Shipping mode<select id="mode"></select></label><button type="reset">↺ &nbsp;Reset filters</button>
   </form>
-  <div id="summary" aria-live="polite"></div>
+  <div id="summary" aria-live="polite" aria-atomic="true"></div>
+  <noscript>Enable JavaScript to explore the shipment report.</noscript>
   <div id="page"></div>
   <footer>Order cohorts &nbsp;·&nbsp; Canceled shipments excluded &nbsp;·&nbsp; Sales in source units, currency unspecified &nbsp;·&nbsp; Shipment timing only<br>
   Adapted from Constante, Silva &amp; Pereira (2019), <a href="https://doi.org/10.17632/8gx2fvg2k6.5">DataCo SMART Supply Chain, V5</a>. Filtered and aggregated under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</footer>
 </main>
-<dialog><button id="close">Close</button><h2>Reading the report</h2>
+<dialog aria-labelledby="definitions"><button id="close">Close</button><h2 id="definitions">Reading the report</h2>
 <p><b>Eligible orders</b> count distinct orders after excluding canceled shipments, canceled orders and suspected fraud. Payment may still be pending.</p>
 <p><b>Late</b> means actual shipping days exceed scheduled days. The rate divides late orders by eligible orders. Mean delay uses late orders only. Same Day counts calendar changes even though all such intervals are 12 hours.</p>
-<p><b>Gross sales on late orders</b> sum line sales before discounts. This measures exposure. Losses and recognized revenue are unknown.</p>
+<p><b>Delay days</b> add only the days beyond schedule. Early shipments cannot offset late ones. Average delay divides that total by late orders.</p>
+<p><b>Exposure</b> adds gross sales before discounts on late orders. The source gives no currency, realized loss or recognized revenue.</p>
 <p><b>Coverage</b> varies by market. Blank periods have no observations. Comparisons across services reflect different schedules. First Class always records two days against one scheduled day. Validate that rule before judging performance.</p>
-<p><b>Priority</b> ranks region and mode pairs with at least 200 selected orders by gross exposure. Gaps compare with the same mode within filters in percentage points. Small samples are marked with an asterisk.</p>
+<p><b>Priority</b> ranks the five largest exposures among region and service pairs with at least 200 eligible orders. This screen limits unstable comparisons. Ties go to the higher late count, then alphabetical order.</p>
+<p><b>Gap</b> subtracts the same service’s late rate across all selected regions, including small samples. With one region selected, the gap is zero.</p>
+<p><b>Keyboard</b> Use Tab to reach a chart or table and the arrow keys to explore its values. Escape dismisses a tooltip or closes this guide.</p>
 </dialog>
 <div role="tooltip" hidden></div>
 <script src="data.js"></script><script src="app.js"></script>
+</body>
 </html>
