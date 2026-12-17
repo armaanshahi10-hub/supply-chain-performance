@@ -34,11 +34,19 @@ For an isolated test on macOS or Linux, run `.venv/bin/python tests/reproduce.py
 
 ## Reports and optional tooling
 
-- **Dashboard**. Open `dashboard/index.html` with its sibling files intact. For browser checks use Node 24, Playwright 1.62.1 and Chrome. Install Playwright in a separate development environment or with `npm install --no-save --package-lock=false playwright@1.62.1` in a clean checkout. Run `mkdir -p tmp && node tests/dashboard.mjs`. It saves the screenshots. Pass `outputs/shipment-performance.html` as an optional argument to test the single file.
+- **Dashboard**. Open `dashboard/index.html` with its sibling files intact. For browser checks use Node 24, Playwright 1.62.1 and Chrome. Install Playwright in a clean checkout with `npm install --no-save --package-lock=false playwright@1.62.1`. Run `node tests/dashboard.mjs` for the local files or `node tests/dashboard.mjs outputs/shipment-performance.html` for the one-file report. Add `--capture` to update the screenshots.
 - **Tableau**. Connect to `data/exports/15_cube.csv`. Use month as a date, market, region and mode as dimensions, `SUM([late])/SUM([orders])` as the rate, `SUM([days])/SUM([late])` for mean delay when late count is positive and `SUM([exposure])` for late gross sales. The 796 rows represent observed combinations, including some with very few orders. Leave absent periods blank.
 - **Excel**. The supplied XLSX is standalone. Open Scenario to edit C6:C8 and E12:E16. The optional `node scripts/workbook.mjs` rebuild uses Node 24 with `@oai/artifact-tool` 2.8.261 from the authoring runtime. That package may be unavailable outside the runtime. The analytical pipeline and workbook checks run independently. To trace without it, match Markets to 05, Shipping to 04, Exposure to 10 and Checks to 03. The model rounds avoided orders once, multiplies by unit cost and subtracts initiative spend.
 - **PDF**. With ReportLab 4.4.10 available, run `python scripts/brief.py`. The brief combines SQL values with editorial text specific to this snapshot. Review the conclusions and labels before using another data version.
 
+
+## Static hosting and review
+
+Run `.venv/bin/python tests/publication.py` in the Git checkout to check the staged file list, commit history, local Markdown links and dashboard allowlist. Review new notebook outputs and binary metadata manually. The scan cannot detect every kind of sensitive content.
+
+GitHub Pages can serve the root of a dedicated `gh-pages` branch containing only the contents of [dashboard](../dashboard/). The branch is derived with `git subtree split --prefix=dashboard`. Its root tree must match `HEAD:dashboard`. The `.nojekyll` marker keeps the site static. No custom workflow, credentials in the site or server application are needed. The main branch retains the report files and full source history.
+
+For a local test, run `node tests/dashboard.mjs --pages`. It starts a temporary loopback server under `/supply-chain-performance/`, serves only the four web assets and checks that private and unrelated paths return 404. To check an extracted Pages tree set `PAGES_DIR` to its root. Run `npx playwright install webkit` once for optional WebKit coverage and add `--webkit` to either test.
 
 ## Reconnect with the original optional Mac bundle
 
@@ -46,7 +54,7 @@ Only use this section if the ignored local binary bundle and cluster are already
 
 1. Open the project folder with **File → Open Folder**.
 2. Choose **Terminal → New Terminal**. Run the two commands below from the project root.
-3. At the PostgreSQL prompt, run the connection test below, then write your own queries.
+3. At the PostgreSQL prompt, run the connection test below, then load the views as described above.
 
 No notebook rerun is needed to reconnect. The first command starts the existing server if necessary;
 the second opens its SQL prompt.

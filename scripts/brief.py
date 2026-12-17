@@ -19,9 +19,11 @@ assert tot['orders']=='62897' and tot['late']=='36048', 'Review editorial findin
 navy,teal,muted,light = '#132E46','#06746B','#486073','#E6EFF2'
 regular,bold='Helvetica','Helvetica-Bold'
 (ROOT/'reports').mkdir(exist_ok=True)
-c=Canvas(str(ROOT/'reports/executive-summary.pdf'),pagesize=(612,792),invariant=1)
+c=Canvas(str(ROOT/'reports/executive-summary.pdf'),pagesize=(612,792))
 c.setTitle('Shipment delays and sales exposure | Operations brief')
 c.setAuthor('Armaan Shahi')
+c.setCreator('Armaan Shahi | ReportLab')
+c.setSubject('DataCo shipment performance, January 2015 to January 2018')
 
 
 def text(x,y,value,size=10,color=navy,font=regular,right=False):
@@ -49,24 +51,24 @@ text(42,89,'Shipment delays and sales exposure',26,navy,bold)
 paragraph(42,113,'Verify the First Class schedule before judging service performance. For the first operational review, sample Standard Class orders in Western Europe and Central America.',size=11)
 rect(42,148,528,64,'#EFF5F7')
 for x,label,value in [(53,'Eligible orders',f"{int(tot['orders']):,}"),(181,'Late orders',f"{int(tot['late']):,}"),
-                      (302,'Late rate',f"{float(tot['rate']):.2%}"),(421,'Late gross sales',f"{float(tot['exposure'])/1e6:.2f}M")]:
+                      (302,'Late rate',f"{float(tot['rate']):.2%}"),(421,'Gross sales on late orders',f"{float(tot['exposure'])/1e6:.2f}M")]:
     text(x,169,label,9,muted,bold)
     text(x,195,value,19,teal if x==421 else navy,bold)
 paragraph(42,231,'Late orders averaged 1.62 days over schedule, with a median of one day. They accounted for 57.15% of eligible gross sales and 18.08M after discounts. Currency, recognized revenue and financial loss are unknown.')
 text(42,283,'Where the workload falls',15,navy,bold)
 rect(42,295,528,22,navy)
-for x,h in zip([51,282,357,460,561],['Service','Late orders','Late rate','Delay days','Late gross']):
+for x,h in zip([51,282,357,460,561],['Service','Late orders','Late rate','Delay days','Exposure']):
     text(x,310,h,9,'#FFFFFF',bold,x>51)
 for i,m in enumerate(modes):
     y=334+i*23
     rect(42,y+6,528,.6,'#CFDDE2')
     text(51,y,m['mode'],10,navy,bold)
     rect(137,y-7,91,6,light)
-    rect(137,y-7,91*int(m['late'])/14995,6,teal)
+    rect(137,y-7,91*int(m['late'])/max(int(row['late']) for row in modes),6,teal)
     for x,v in zip([282,357,460,561],[f"{int(m['late']):,}",f"{float(m['rate']):.1%}",
                                       f"{int(m['days']):,}",f"{float(m['exposure'])/1e6:.2f}M"]):
         text(x,y,v,right=True)
-text(42,427,'Bars show late order counts. Delay days sum only the days beyond each service schedule.',9,muted)
+text(42,427,'Bars show late orders. Exposure is gross sales on late orders in unspecified source currency.',9,muted)
 text(42,461,'What management should investigate',15,navy,bold)
 actions=[
     ('01','Confirm how the system assigns First Class dates',
