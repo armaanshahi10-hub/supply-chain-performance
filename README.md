@@ -1,63 +1,74 @@
 # Supply Chain Performance & Financial Impact Analysis
 
-**Where should a distribution team investigate late shipments first?** Standard Class led in late orders **(14,995)**. Second Class led in total days beyond schedule **(24,548)**. The choice depends on whether the team wants to reduce the number of exceptions or their duration.
+**57% of orders ship late, but the warehouse isn't slow. The promises are wrong.** Second Class and Standard Class orders ship on the same 2–6 day process. Second Class promises 2 days, so 80% of its orders are late. If First and Second Class promised what the process actually delivers, the late rate would fall from **57.3% to 34.3%** without shipping a single order faster.
 
-[**Open live dashboard**](https://armaanshahi10-hub.github.io/supply-chain-performance/) · [**Excel model**](excel/shipment-impact.xlsx) · [**Executive brief**](reports/executive-summary.pdf) · [SQL queries](sql/)
+[**Live dashboard**](https://armaanshahi10-hub.github.io/supply-chain-performance/) · [**Excel model**](excel/shipment-impact.xlsx) · [**One-page brief**](reports/executive-summary.pdf) · [**Root-cause notebook**](notebooks/02_root_cause.ipynb) · [SQL](sql/)
 
-**Tools** &nbsp; PostgreSQL · Python · pandas · Excel · HTML/CSS · JavaScript
+**Tools** &nbsp; PostgreSQL · Python (pandas, SciPy, matplotlib) · Excel · JavaScript
 
-Across 62,897 eligible orders, **57.31%** shipped late by the source definition. Those orders accounted for **20.13 million in gross sales**. The data do not identify the currency or establish any loss.
+![Orders by actual shipping days for each service, against the promised days](images/promise-vs-actual.png)
 
-[![Dashboard comparing shipment timing, sales exposure and monthly performance](images/overview.png)](https://armaanshahi10-hub.github.io/supply-chain-performance/)
+## Findings
 
-To explore offline, download the repository, extract the ZIP and open [dashboard/index.html](dashboard/index.html) in a browser. Compare **Count** with **Delay days**, then open [Investigation](images/investigation.png) to see where exposure is concentrated.
+Data: 62,897 eligible orders from the DataCo supply chain dataset, January 2015 to January 2018.
 
-## Results by service
+| Service | Promised days | Actual days (avg) | Late rate | Late orders |
+|---|---:|---:|---:|---:|
+| Standard Class | 4 | 4.0 | 39.8% | 14,995 |
+| Second Class | 2 | 4.0 | 80.0% | 9,803 |
+| First Class | 1 | 2.0 | 100.0% | 9,602 |
+| Same Day | 0 | 0.5 | 48.4% | 1,648 |
 
-From January 2015 through January 2018, 36,048 orders exceeded their shipping schedule. They averaged 1.62 days late, with a one-day median. Delay days add up only the time beyond schedule.
+1. **Second Class pays for a speed it doesn't get.** Its orders take the same time as Standard Class (4.0 days on average, spread evenly from 2 to 6).
+2. **First Class is late by design.** Every order takes exactly 2 days against a 1-day promise.
+3. **Same Day has a hidden noon cutoff.** Every Same Day order ships 12 hours after it is placed. Orders placed after noon land on the next calendar day and count as late. That explains all 1,648 late Same Day orders.
+4. **Geography isn't the problem.** Within Standard and Second Class, late rates do not differ by market, region or order status beyond what chance would produce (chi-square p ≥ 0.20 in every test), and the monthly rate is flat (p = 0.97). Spending on a "worst region" would chase noise.
 
-| Shipping mode | Eligible | Late | Late rate | Delay days | Gross sales on late orders |
-|---|---:|---:|---:|---:|---:|
-| Standard Class | 37,632 | 14,995 | 39.85% | 22,532 | 8.36M |
-| Second Class | 12,256 | 9,803 | 79.99% | 24,548 | 5.48M |
-| First Class | 9,602 | 9,602 | 100.00% | 9,602 | 5.41M |
-| Same Day | 3,407 | 1,648 | 48.37% | 1,648 | 0.88M |
+## Recommendations and their value
 
-## Management recommendations
+The [Excel model](excel/shipment-impact.xlsx) values three fixes per year. All costs are assumptions you can change in the blue input cells. With the defaults (19.02 per late order: service contacts plus a small share of customers lost):
 
-1. **Verify the First Class schedule.** Every eligible order shows two actual days against one scheduled. Check the service mapping, cutoff rules and dispatch scans before assessing carrier performance. Excluding this service would lower the overall rate to 49.62%.
-2. **Sample Standard Class in Western Europe and Central America.** These two groups contribute 4,470 late orders and 2.68M in gross exposure. Their late rates of 40.66% and 40.05% are close to the service average. Prioritize them for their volume. Compare on-time and late orders using warehouse release and pickup scans.
-3. **Review Second Class commitments if delay duration matters most.** A late Second Class order averaged 2.50 days over schedule. Compare the two-day target with order cutoffs and dispatch history. Collect rework and service-credit costs before evaluating a pilot.
-4. **Compare markets over matching periods.** Europe leads exposure at 5.98M. Pacific Asia has the highest raw rate at 57.68%. Rates span only 57.03% to 57.65% after applying common service weights. Request comparable months and route-level records before making regional performance decisions.
+| Fix | Late orders avoided / year | New late rate | Net benefit / year |
+|---|---:|---:|---:|
+| Reset First and Second Class promises (2 and 4 days) | 4,702 | 34.3% | 89,427 |
+| Give after-noon Same Day orders a next-day promise | 534 | 54.7% | 5,166 |
+| Make half of Second Class one day faster (60,000 / year) | 393 | 55.4% | −52,530 |
 
-## Data and method
+**Reset the promises first.** It costs almost nothing and removes the most late orders. At these assumptions a faster Second Class breaks even only if it costs under about 7,470 a year; the workbook's sensitivity table shows how the cost of late orders changes with the assumptions. Resetting the Second Class promise also removes its speed advantage over Standard, so the business would need to reprice it or fix the process. That is a decision the data alone can't make.
 
-This independent portfolio case uses Fabian Constante, Fernando Silva and António Pereira (2019), [DataCo SMART Supply Chain for Big Data Analysis, Mendeley Data V5](https://doi.org/10.17632/8gx2fvg2k6.5), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The analysis selects fields, normalizes whitespace, filters shipment outcomes and aggregates records. The repository contains report aggregates and excludes the original CSVs and customer identities.
+## Dashboard
 
-The [Python notebook](notebooks/01_initial_data_audit.ipynb) audits 180,519 lines, retains 15 of 53 fields and checks that shipment attributes agree within each order. [PostgreSQL](sql/00_orders.sql) sums the line amounts once per order, then excludes 2,855 canceled shipments, including suspected fraud. Actual shipping days above the schedule define a late order.
+![Dashboard overview](images/overview.png)
 
-The dashboard divides late orders by eligible orders after filtering. [Investigation priorities](sql/11_priority.sql) rank region and service pairs by gross sales on late orders. The 200-order minimum limits swings from small samples. The top two pairs remain the same at 100 and 500 orders.
+The [live dashboard](https://armaanshahi10-hub.github.io/supply-chain-performance/) filters by month, market, region and service. The trend chart shows the range expected from chance, and the region heatmap colours only cells that differ from their service's average by more than chance, so a reader can't mistake noise for a problem. The dashboard also runs offline from [dashboard/index.html](dashboard/index.html).
 
-## Financial interpretation
+## How it was built
 
-Late orders account for **57.15% of eligible gross sales**. The after-discount estimate is 18.08 million. Neither figure measures the cost of delays.
+1. **Audit** ([notebook 01](notebooks/01_initial_data_audit.ipynb)). Checked all 180,519 order lines and 53 columns, kept 15 fields with no customer data, and loaded them into PostgreSQL.
+2. **SQL** ([sql/](sql/)). Rolled lines up to orders, excluded 2,855 canceled and suspected-fraud orders, and computed each result in a numbered query.
+3. **Root cause** ([notebook 02](notebooks/02_root_cause.ipynb)). Compared promised and actual days, tested other factors with chi-square, and modeled the promise reset.
+4. **Model and reporting.** Built the Excel model with live formulas over the SQL extract, the dashboard, and the one-page brief.
+5. **Checks** ([tests/validate.py](tests/validate.py)). Rebuilt the results independently with pandas and compared them with the SQL, the dashboard and the workbook.
 
-The [Excel model](excel/shipment-impact.xlsx) tests a separate budget decision. A hypothetical 10% relative reduction would avoid 3,605 late orders at the same volume. At an assumed 12 cost units each, the break-even budget would be 43,260 units. The workbook lets a manager change both inputs and proposed spending.
+**AI assistance.** AI coding assistants (OpenAI Codex and Anthropic Claude) wrote much of the code, drafted parts of the text, and helped test and audit the work. I set the question and direction, reviewed the outputs against the data, and am responsible for the conclusions.
 
-## Interpretation limits
+## Limits
 
-All 9,737 timestamp discrepancies involve 12-hour Same Day intervals. Calendar-day changes match the source. An elapsed-time comparison with a zero-day allowance would raise the overall rate to 60.11%. Only one market appears in 26 of 37 order months. Service timing and order spacing are unusually regular, and basket size changes sharply in late 2017. These patterns limit seasonal, causal and real-world performance claims.
+- The data appear partly generated. Shipping times are spread almost evenly, 84% of consecutive orders are placed exactly 21 minutes apart, and First Class never varies. Read the results as a worked method, not facts about a real company.
+- The dataset records shipment, not delivery to the customer. It has no carrier, warehouse or cost data.
+- Only one market appears in 26 of the 37 months, so time and market comparisons cover different periods.
+- Financial values are illustrative. Sales currency is not stated, and the cost of a late order is an assumption.
 
-See [KPI rules](docs/metrics.md) and [audit evidence](docs/validation.md) for sensitivity tests, financial definitions and limitations.
+Definitions, alternative late-order rules and all checks are in [docs/methodology.md](docs/methodology.md).
 
 ## Reproduce
 
-Follow the [setup guide](docs/setup.md) for the original CSV, Python 3.13 and PostgreSQL 16. Once the source table exists, run from the repository root.
+Download the source data and set up PostgreSQL as described in [docs/setup.md](docs/setup.md). Then run:
 
 ```sh
 .venv/bin/python scripts/analyze.py
+.venv/bin/python scripts/workbook.py
 .venv/bin/python tests/validate.py
-.venv/bin/python scripts/standalone.py
 ```
 
-The workflow generates a Tableau-ready CSV and a portable HTML dashboard. The [clean-build test](tests/reproduce.py) uses a disposable cluster. The [browser tests](tests/dashboard.mjs) cover both report pages. The included Excel and PDF files can be reviewed independently.
+Source: Constante, Silva & Pereira (2019), [DataCo SMART Supply Chain for Big Data Analysis](https://doi.org/10.17632/8gx2fvg2k6.5), Mendeley Data V5, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The repository holds only aggregates.
