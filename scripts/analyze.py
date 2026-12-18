@@ -30,13 +30,13 @@ def analyze(db, output=EXPORTS):
             writer = csv.writer(file)
             writer.writerow(fields)
             writer.writerows(rows)
-        if path.stem == '15_cube':
+        if path.stem == '11_dashboard_extract':
             data = [dict(zip(fields, row)) for row in rows]
             for record in data:
                 record['month'] = record['month'].isoformat()
                 for key, value in record.items():
                     if isinstance(value, Decimal):
-                        record[key] = float(value)
+                        record[key] = round(float(value), 2)  # display precision; CSV keeps exact values
             payload = json.dumps(data, separators=(',', ':')).replace('<', r'\u003c')
             (output / 'data.js').write_text('const observations = ' + payload + ';\n')
         print(path.stem, len(rows))

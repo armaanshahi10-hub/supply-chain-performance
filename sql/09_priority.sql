@@ -1,4 +1,5 @@
--- Compare like service windows before screening. Rank addressable workload by exposure.
+-- Largest late-order workloads by region and service, with a 200-order minimum.
+-- Rates sit close to each service's average, so this ranks volume, not performance.
 WITH segments AS (
   SELECT market,region,mode,count(*) AS orders,sum(late) AS late,
          avg(late) AS rate,sum(exposure) AS exposure
