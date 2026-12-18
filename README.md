@@ -2,13 +2,13 @@
 
 **Where should a distribution team investigate late shipments first?** Standard Class led in late orders **(14,995)**. Second Class led in total days beyond schedule **(24,548)**. The choice depends on whether the team wants to reduce the number of exceptions or their duration.
 
-[**Dashboard files**](dashboard/) · [**Excel model**](excel/shipment-impact.xlsx) · [**Executive brief**](reports/executive-summary.pdf) · [SQL queries](sql/)
+[**Open live dashboard**](https://armaanshahi10-hub.github.io/supply-chain-performance/) · [**Excel model**](excel/shipment-impact.xlsx) · [**Executive brief**](reports/executive-summary.pdf) · [SQL queries](sql/)
 
 **Tools** &nbsp; PostgreSQL · Python · pandas · Excel · HTML/CSS · JavaScript
 
 Across 62,897 eligible orders, **57.31%** shipped late by the source definition. Those orders accounted for **20.13 million in gross sales**. The data do not identify the currency or establish any loss.
 
-[![Dashboard comparing shipment timing, sales exposure and monthly performance](images/overview.png)](dashboard/)
+[![Dashboard comparing shipment timing, sales exposure and monthly performance](images/overview.png)](https://armaanshahi10-hub.github.io/supply-chain-performance/)
 
 To explore offline, download the repository, extract the ZIP and open [dashboard/index.html](dashboard/index.html) in a browser. Compare **Count** with **Delay days**, then open [Investigation](images/investigation.png) to see where exposure is concentrated.
 
